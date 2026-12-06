@@ -1,0 +1,5 @@
+cadical-wasm 0.1.2, MIT license, https://github.com/dgreensp/cadical-wasm
+Includes CaDiCaL, MIT license, https://github.com/arminbiere/cadical
+Files copied byte-for-byte from the pinned installed npm package. No source patches.
+Loaded locally only by the experimental reverse worker; no CDN or network requests.
+The extension CSP permits WebAssembly compilation, never JavaScript string evaluation.

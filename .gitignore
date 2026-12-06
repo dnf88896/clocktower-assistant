@@ -1,0 +1,10 @@
+node_modules/
+work/
+outputs/
+*.log
+.env
+.env.*
+!.env.example
+*备份*.json
+*profile*/
+*.zip

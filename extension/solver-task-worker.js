@@ -1,0 +1,3 @@
+importScripts('timeline.js','public-log.js','endgame.js','information.js','math-engine.js','ability-rules.js','causal-engine.js','information-timing.js','skill-engine.js','solver.js','search-driver.js');
+let taskSession=null;
+self.onmessage=e=>{try{const m=e.data;if(m.type==='init'){taskSession=ClockSolver.createSession(m.state,m.config);self.postMessage({type:'ready'});}else if(m.type==='task'){taskSession.addDirections(m.directions);const result=taskSession.process(m.values,m.budget);self.postMessage({type:'task-result',key:m.key,result});}}catch(error){self.postMessage({type:'error',error:error.message||String(error)});}};

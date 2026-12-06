@@ -1,0 +1,29 @@
+'use strict';
+const describeBeforeFacts=describe;
+function renderFactCondition(draft){
+  const c=draft.ifCondition||{player:8,kind:'alignment',value:'善良'};
+  $('#fact-time-scope').closest('label').insertAdjacentHTML('afterend',`<label><input type="checkbox" id="fact-condition-enabled" style="display:inline;width:auto" ${draft.ifCondition?'checked':''}> 如果条件成立，才要求下面的结论成立</label><div id="fact-condition-fields" ${draft.ifCondition?'':'hidden'}><div class="fields"><label>如果玩家<select id="fact-condition-player">${opts(state.players.map(p=>[p.id,playerName(p.id)]),c.player)}</select></label><label>满足条件<select id="fact-condition-kind">${opts([['alignment','为指定阵营'],['identity','是指定角色'],['notIdentity','不是指定角色']],c.kind)}</select></label><label>阵营／角色<select id="fact-condition-value"></select></label></div><p class="notice">条件和结论均按上方同一事实时刻判断。条件不成立不约束结论，也不能反过来要求条件必须成立。</p></div>`);
+  const draw=value=>{const values=$('#fact-condition-kind').value==='alignment'?['善良','邪恶']:state.roles.map(r=>r.name);if(value&&!values.includes(value)&&$('#fact-condition-kind').value!=='alignment')values.push(value);$('#fact-condition-value').innerHTML=opts(values,value);};
+  draw(c.value);
+  $('#fact-condition-enabled').onchange=()=>{$('#fact-condition-fields').hidden=!$('#fact-condition-enabled').checked;};
+  $('#fact-condition-kind').onchange=()=>{const value=$('#fact-condition-value').value;draw($('#fact-condition-kind').value==='alignment'?['善良','邪恶'].includes(value)?value:'善良':state.roles.some(r=>r.name===value)?value:state.roles[0]?.name);};
+}
+describe=function(r){if(r.player===null&&r.ifCondition){const c=r.ifCondition;return `如果${c.player}号${c.kind==='alignment'?'为'+c.value+'阵营':c.kind==='identity'?'是「'+c.value+'」':'不是「'+c.value+'」'}，那么${describe({...r,ifCondition:undefined})}`;}if(r.player===null&&r.kind==='identity'&&r.targets.length===1&&r.op==='恰有'&&r.count===1)return `${r.targets[0]}号是「${r.value}」`;return describeBeforeFacts(r);};
+const renderBeforeFacts=render;
+render=function(){
+  if(tab!=='facts')return renderBeforeFacts();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  const facts=state.facts||[];
+  const currentFactPhase=state.phases.at(-1).id;
+  $('#main').innerHTML=`<div class="heading"><div><span class="badge">硬约束</span><h2 style="margin-top:8px">客观正确状态</h2><p>你确认无误的内容。可以添加如果条件；条件成立时结论必须成立，不计入错误信息人数。</p></div><button id="add-fact" class="primary">＋ 添加客观事实</button></div><div class="preview">例如：选择“角色数量”，勾选4号，设置“恰有1名是X”，就表示“4号是X”。<br>可在“添加客观事实”中勾选“如果条件成立”，条件与结论使用同一事实时刻；条件不成立时不约束结论。<br>普通玩家的身份声称仍填在“阶段信息”，不会自动成为客观事实。</div><p class="notice">事实可指定开局或某阶段结束时；旧事实继续表示开局，避免更新改变含义。此处支持身份、阵营、类型、在场、阵营关系、距离、猜测数量，以及存活、死亡、醉毒、保护等基本状态。选择某阶段结束时核对；需精确到行动节点的事件可在时间轴补录。</p><form id="quick-fact" class="panel" style="margin-bottom:18px"><h3>快捷录入真实身份</h3><div class="fields"><label>事实时刻<select id="quick-fact-time">${opts([['initial','开局 · 首次行动前'],...state.phases.map(p=>[p.id,M.phaseLabel(p)+'结束时'])],'initial')}</select></label><label>玩家<select id="fact-player">${opts(state.players.map(p=>[p.id,playerName(p.id)]),4)}</select></label><label>真实角色<select id="fact-role">${opts([['','请选择角色'],...state.roles.filter(r=>!r.retired).map(r=>[r.name,r.name])],'')}</select></label></div><div class="actions"><button type="submit">添加身份事实</button></div></form><form id="quick-type-fact" class="panel" style="margin-bottom:18px"><h3>当前角色类型</h3><label>状态所属阶段<select id="type-fact-time">${opts(state.phases.map(p=>[p.id,M.phaseLabel(p)+'结束时']),currentFactPhase)}</select></label><label>目标玩家（可多选，每名目标都必须满足）</label>${chips('type-fact-target',state.players.map(p=>String(p.id)))}<label>目标的当前角色类型<select id="type-fact-relation">${opts([['均属于其中之一','是所选类型其中之一'],['均不属于','不是所选类型中的任何一个']],'均属于其中之一')}</select></label><label>角色类型（可多选）</label>${chips('type-fact-option',T.teams)}<p class="notice">按所选阶段结束时、角色变化后的类型核对。例如舞蛇交换后，原恶魔是镇民，新恶魔是恶魔。若要多选具体角色名字，请使用“添加客观事实 → 候选角色”。</p><div class="actions"><button type="submit">添加当前类型事实</button></div></form><div class="panel">${facts.map(f=>`<article class="record"><span class="badge">必须成立 · ${f.timeScope==='phase'?esc(M.phaseLabel(state.phases.find(p=>p.id===f.phase)))+'结束时':'开局'}</span><p>${esc(describe(f))}</p>${f.note?`<p class="small">${esc(f.note)}</p>`:''}<div class="actions"><button data-edit-fact="${esc(f.id)}">修改</button><button data-remove-fact="${esc(f.id)}">删除</button></div></article>`).join('')||'<p class="empty">暂无客观事实。可以先填入你自己的真实身份。</p>'}</div><p class="notice">客观事实也需同时满足“逻辑推理”页已有的已确认身份和初始配置。互相冲突时，不会放宽它们来凑出候选。修改后需要重新搜索。</p>`;
+  $('#quick-fact').onsubmit=e=>{e.preventDefault();const value=$('#fact-role').value;if(!value)return toast('请先选择真实角色');const player=Number($('#fact-player').value);const r={id:crypto.randomUUID(),player:null,phase:'n1',kind:'identity',targets:[player],op:'恰有',count:1,value,note:''};if($('#quick-fact-time').value!=='initial'){r.timeScope='phase';r.phase=$('#quick-fact-time').value;}state.facts=[...facts,r];persist();render();toast('已添加客观身份事实');};
+  $('#quick-type-fact').onsubmit=e=>{
+    e.preventDefault();const targets=selectedValues('type-fact-target').map(Number),options=selectedValues('type-fact-option');
+    if(!targets.length)return toast('请至少选择一名目标玩家');if(!options.length)return toast('请至少选择一种角色类型');
+    const r={id:crypto.randomUUID(),player:null,timeScope:'phase',phase:$('#type-fact-time').value,kind:'roleType',targets,options,value:$('#type-fact-relation').value,op:'恰有',count:0,note:''};
+    state.facts=[...facts,r];persist();render();toast('已添加当前角色类型事实');
+  };
+  $('#add-fact').onclick=()=>openRecord(1,null,true);
+  document.querySelectorAll('[data-edit-fact]').forEach(b=>b.onclick=()=>openRecord(1,facts.find(f=>f.id===b.dataset.editFact),true));
+  document.querySelectorAll('[data-remove-fact]').forEach(b=>b.onclick=()=>{state.facts=facts.filter(f=>f.id!==b.dataset.removeFact);persist();render();});
+};

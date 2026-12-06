@@ -1,0 +1,12 @@
+{
+  "name": "clocktower-assistant",
+  "version": "0.53.8",
+  "private": true,
+  "description": "钟楼推演：按通用词条组合能力与信息的浏览器推理辅助工具",
+  "scripts": {
+    "test": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

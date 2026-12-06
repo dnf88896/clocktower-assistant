@@ -1,0 +1,8 @@
+'use strict';
+const renderRolesWithoutInformationCatalog=renderRoles;
+renderRoles=function(){
+ renderRolesWithoutInformationCatalog();
+ $('#main').insertAdjacentHTML('beforeend',`<details class="panel" style="margin-top:16px"><summary>板外信息角色（不参与开局身份分配）</summary><p class="notice">如果信息提到本板子以外的具体角色，可在这里补充名称和类型。通用类型登记会按类型匹配它；不会因此增加在场角色、能力或初始人数。</p><form id="information-role-form"><div class="fields"><label>角色名称<input id="information-role-name" maxlength="80" required></label><label>角色类型<select id="information-role-team">${opts(T.teams,'爪牙')}</select></label></div><button type="submit">保存信息角色</button></form><div>${(state.informationRoles||[]).map((r,i)=>`<p>${esc(r.name)} · ${esc(r.team)} <button type="button" data-remove-information-role="${i}">移除目录项</button></p>`).join('')||'<p class="small">尚未补录板外信息角色。</p>'}</div></details>`);
+ $('#information-role-form').onsubmit=e=>{e.preventDefault();const name=$('#information-role-name').value.trim(),team=$('#information-role-team').value;if(!name)return toast('请填写角色名');if(state.roles.some(r=>r.name===name))return toast('此角色已在当前角色库中，无需重复补录');const next=structuredClone(state),entry={name,team},i=(next.informationRoles||[]).findIndex(r=>r.name===name);next.informationRoles=next.informationRoles||[];if(i<0)next.informationRoles.push(entry);else next.informationRoles[i]=entry;try{M.validate(next);state=next;persist();render();toast('已保存，仅用于信息匹配');}catch(error){toast(error.message);}};
+ document.querySelectorAll('[data-remove-information-role]').forEach(b=>b.onclick=()=>{state.informationRoles=state.informationRoles.filter((_,i)=>i!==Number(b.dataset.removeInformationRole));persist();render();toast('已移除目录项，已有信息保留；未知类型不会自动猜测');});
+};

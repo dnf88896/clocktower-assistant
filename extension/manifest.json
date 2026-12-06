@@ -1,0 +1,97 @@
+{
+  "manifest_version": 3,
+  "name": "钟楼推演 · 信息录入",
+  "version": "0.53.8",
+  "description": "按昼夜记录信息与客观事实，以通用能力词条、信息约束及因果时间线搜索推理身份与状态。",
+  "action": {
+    "default_title": "打开钟楼推演"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "host_permissions": [
+    "https://botcgrimoire.top/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://botcgrimoire.top/*"
+      ],
+      "js": [
+        "page-reader.js"
+      ],
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://botcgrimoire.top/*"
+      ],
+      "js": [
+        "content.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "app.html",
+        "app.css",
+        "app.js",
+        "app-tags.js",
+        "model.js",
+        "timeline.js",
+        "public-log.js",
+        "app-public.js",
+        "solver.js",
+        "skill-engine.js",
+        "solver-worker.js",
+        "app-solver.js",
+        "app-facts.js",
+        "reader-core.js",
+        "tags.js",
+        "endgame.js",
+        "math-engine.js",
+        "information.js",
+        "ability-rules.js",
+        "legacy-abilities.js",
+        "app-reset.js",
+        "causal-engine.js",
+        "information-timing.js",
+        "search-driver.js",
+        "search-portfolio.js",
+        "solver-task-worker.js",
+        "reverse-engine.js",
+        "reverse-worker.js",
+        "constraint-ir.js",
+        "constraint-sat.js",
+        "vendor/cadical/index.js",
+        "vendor/cadical/cadical.js",
+        "vendor/cadical/options.generated.js",
+        "vendor/cadical/cadical.wasm",
+        "reverse-baseline.js",
+        "hybrid-engine.js",
+        "hybrid-worker.js",
+        "live-results.js",
+        "app-information-roles.js",
+        "app-information-marks.js",
+        "app-ability-marks.js",
+        "app-honesty-rules.js",
+        "role-library.js",
+        "app-role-library.js",
+        "reverse-parallel.js",
+        "reverse-task-worker.js",
+        "result-store.js",
+        "solver-enum-worker.js",
+        "enumeration-portfolio.js",
+        "app-selection-roles.js",
+        "app-player-selection.js"
+      ],
+      "matches": [
+        "https://botcgrimoire.top/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  }
+}
